@@ -1,74 +1,125 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initialscale=1.0">
-<title>Cart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giỏ hàng - Ocean Bookstore</title>
 <th:block th:replace="~{layout::link-css}"></th:block>
 <th:block th:replace="~{layout::custom-css}"></th:block>
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 <th:block th:replace="~{layout::header}"></th:block>
-<div class="container" th:if="${not #lists.isEmpty(cart.cartItems)}">
-<table class="table">
-<thead>
-<tr>
-<th scope="col">Book ID</th>
-<th scope="col">Book Name</th>
-<th scope="col">Quantity</th>
-<th scope="col">Price</th>
-<th scope="col">Total</th>
-<th scope="col">Action</th>
-</tr>
-</thead>
-<tbody>
-<tr th:each="item : ${cart.cartItems}">
-<td th:text="${item.getBookId()}"></td>
-<td th:text="${item.getBookName()}"></td>
-<td>
-<label>
-<input type="number" min="1"
-th:value="${item.getQuantity()}"
-th:attr="data-id=${item.getBookId()}"
-class="form-control quantity">
-</label>
-</td>
-<td th:text="${item.getPrice()}"></td>
-<td th:text="${item.getPrice() * item.getQuantity()}"></td>
-<td>
-<a class="btn btn-danger"
-th:href="@{/cart/removeFromCart/{id}(id=${item.getBookId()})}">
-Remove
-</a>
-</td>
-</tr>
-</tbody>
-</table>
-<div class="row">
-<div class="col-md-12">
-<h3>Total: <span th:text="${totalPrice}"></span></h3>
+
+<div class="container my-4">
+    <!-- Page Title -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold" style="color: var(--primary-dark);">
+            <i class="bi bi-cart-fill"></i> Giỏ hàng của bạn
+        </h2>
+    </div>
+
+    <!-- Success Alert -->
+    <div class="alert alert-success shadow-sm" role="alert" th:if="${param.checkout != null}">
+        <h4 class="alert-heading"><i class="bi bi-check-circle"></i> Checkout thành công!</h4>
+        <p>Cảm ơn bạn đã đặt hàng. Hóa đơn của bạn sẽ được xử lý sớm.</p>
+        <hr>
+        <p class="mb-0">Bạn có thể xem lịch sử đơn hàng tại <a th:href="@{/orders}" class="alert-link">đây</a>.</p>
+    </div>
+
+    <!-- Cart Items -->
+    <div th:if="${not #lists.isEmpty(cart.cartItems)}">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%); color: white;">
+                            <tr>
+                                <th scope="col">Tên sách</th>
+                                <th scope="col" class="text-center">Số lượng</th>
+                                <th scope="col" class="text-end">Giá</th>
+                                <th scope="col" class="text-end">Tổng</th>
+                                <th scope="col" class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${cart.cartItems}">
+                                <td>
+                                    <strong th:text="${item.getBookName()}"></strong>
+                                </td>
+                                <td class="text-center">
+                                    <input type="number" min="1" max="99"
+                                           th:value="${item.getQuantity()}"
+                                           th:attr="data-id=${item.getBookId()}"
+                                           class="form-control form-control-sm quantity"
+                                           style="width: 80px; margin: 0 auto;">
+                                </td>
+                                <td class="text-end">
+                                    <span th:text="${#numbers.formatInteger(item.getPrice(), 0, 'COMMA')}"></span> đ
+                                </td>
+                                <td class="text-end">
+                                    <strong th:text="${#numbers.formatInteger(item.getPrice() * item.getQuantity(), 0, 'COMMA')}"></strong> đ
+                                </td>
+                                <td class="text-center">
+                                    <a class="btn btn-danger btn-sm"
+                                       th:href="@{/cart/removeFromCart/{id}(id=${item.getBookId()})}"
+                                       onclick="return confirm('Xóa sách này khỏi giỏ hàng?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total & Actions -->
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-danger" th:href="@{/cart/clearCart}"
+                       onclick="return confirm('Xóa tất cả sách trong giỏ hàng?')">
+                        <i class="bi bi-trash"></i> Xóa giỏ hàng
+                    </a>
+                    <a class="btn btn-outline-secondary" th:href="@{/books}">
+                        <i class="bi bi-arrow-left"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body" style="background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-blue) 100%);">
+                        <h4 class="text-white mb-3">
+                            <i class="bi bi-cash-stack"></i> Tổng cộng
+                        </h4>
+                        <h2 class="text-white fw-bold mb-3">
+                            <span th:text="${#numbers.formatInteger(totalPrice, 0, 'COMMA')}"></span> đ
+                        </h2>
+                        <a class="btn btn-light w-100 fw-bold" th:href="@{/cart/checkout}">
+                            <i class="bi bi-check-circle"></i> Thanh toán
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty Cart -->
+    <div th:if="${#lists.isEmpty(cart.cartItems)}">
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-cart-x display-1" style="color: var(--text-muted);"></i>
+            </div>
+            <h3 class="mb-3">Giỏ hàng trống</h3>
+            <p class="text-muted mb-4">Hãy thêm sách vào giỏ hàng để tiếp tục mua sắm</p>
+            <a class="btn btn-primary" th:href="@{/books}">
+                <i class="bi bi-book"></i> Xem danh sách sách
+            </a>
+        </div>
+    </div>
 </div>
-<div class="col-md-12 text-center">
-<a class="btn btn-success"
-th:href="@{/cart/checkout}">Checkout</a>
-<a class="btn btn-danger"
-th:href="@{/cart/clearCart}">Clear Cart</a>
-</div>
-</div>
-</div>
-<div class="container" th:if="${#lists.isEmpty(cart.cartItems)}">
-<div class="container">
-<div class="row">
-<div class="col-md-6 offset-md-3 text-center">
-<h3 class="mt-5">Your cart is empty</h3>
-<p class="lead">Please add some books to your cart</p>
-<a class="btn btn-primary" href="/books">Go to list
-book</a>
-</div>
-</div>
-</div>
-</div>
+
 <th:block th:replace="~{layout::footer}"></th:block>
 <script th:src="@{/js/cart.js}"></script>
 </body>

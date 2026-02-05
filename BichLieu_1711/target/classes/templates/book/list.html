@@ -1,86 +1,164 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
-<meta charset="UTF-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initialscale=1.0">
-<title>My Book List</title>
-<th:block th:replace="~{layout::link-css}"></th:block>
-<th:block th:replace="~{layout::custom-css}"></th:block>
+    <meta charset="UTF-8">
+    <title>Danh sách sách - Ocean Bookstore</title>
+    <th:block th:replace="~{layout :: link-css}"></th:block>
+    <th:block th:replace="~{layout :: custom-css}"></th:block>
 </head>
-<body>
-    <th:block th:replace="~{layout::header}"></th:block>
-<div class="container">
-<div class="row">
-<div class="col-md-12">
-<nav class="navbar navbar-light">
-<div class="container-fluid">
-<h2>My Book List</h2>
-<form class="d-flex" th:action="@{/books/search}"
-method="get">
-<input class="form-control me-2" type="search"
-placeholder="Search" aria-label="Search" name="keyword">
-<button class="btn btn-outline-success"
-type="submit">Search</button>
-</form>
-</div>
-</nav>
-</div>
-</div>
-<table class="table">
-<thead>
-<tr>
-<th><a th:href="@{/books(pageNo=${currentPage}, sortBy=
-'id')}">Id</a></th>
-<th><a th:href="@{/books(pageNo=${currentPage}, sortBy=
-'title')}">Title</a></th>
-<th><a th:href="@{/books(pageNo=${currentPage}, sortBy=
-'author')}">Author</a></th>
-<th><a th:href="@{/books(pageNo=${currentPage}, sortBy=
-'price')}">Price</a></th>
-<th><a th:href="@{/books(pageNo=${currentPage}, sortBy=
-'category')}">Category</a></th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr th:each="book : ${books}">
-<td th:text="${book.getId()}"></td>
-<td th:text="${book.getTitle()}"></td>
-<td th:text="${book.getAuthor()}"></td>
-<td th:text="${book.getPrice()}"></td>
-<td th:text="${book.getCategory().getName()}"></td>
-<td colspan="2">
-<a class="btn btn-primary"
-th:href="@{/books/edit/{id}(id=${book.getId()})}">Edit</a>
-<a class="btn btn-danger"
-th:href="@{/books/delete/{id}(id=${book.getId()})}"
-onclick="return confirm('Are you sure you want to delete this book?')">Delete</a>
-<form th:action="@{/books/add-to-cart}" method="post" class="d-inline">
-<input type="hidden" name="id" th:value="${book.getId()}">
-<input type="hidden" name="name"
-th:value="${book.getTitle()}">
-<input type="hidden" name="price"
-th:value="${book.getPrice()}">
-<button type="submit" class="btn btn-success"
-onclick="return confirm('Are you sure you want to add this book to cart?')">
-Add to cart</button>
-</form>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<nav aria-label="Page navigation example">
-<ul class="pagination justify-content-center pagination-sm"
-th:each="i : ${#numbers.sequence(0, totalPages)}">
-<li class="page-item" th:classappend="${currentPage == i} ?
-'active'">
-<a class="page-link" th:href="@{/books(pageNo=${i})}"
-th:text="${i}"></a>
-</li>
-</ul>
-</nav>
-<th:block th:replace="~{layout::footer}"></th:block>
+
+<body class="d-flex flex-column min-vh-100">
+    <!-- Header -->
+    <th:block th:replace="~{layout :: header}"></th:block>
+
+    <div class="container my-4">
+        <!-- Page Title -->
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color: var(--primary-dark);">
+                <i class="bi bi-book-fill"></i> Danh sách sách
+            </h2>
+            <p class="text-muted">Khám phá bộ sưu tập sách của chúng tôi</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-box mb-4 fade-in">
+            <form th:action="@{/books}" method="get" class="row g-3">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text"
+                               name="keyword"
+                               class="form-control"
+                               placeholder="Tìm kiếm sách theo tên hoặc tác giả..."
+                               th:value="${keyword}">
+                    </div>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-primary">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Add Book Button (Admin Only) -->
+        <div class="text-end mb-3" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/books/create}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Thêm sách mới
+            </a>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="row g-4" th:if="${not #lists.isEmpty(books)}">
+            <div class="col-md-6 col-lg-4 col-xl-3 fade-in" th:each="book : ${books}">
+                <div class="card book-card h-100">
+                    <div class="position-relative">
+                        <img th:src="@{/images/book-placeholder.png}" 
+                             class="card-img-top" 
+                             alt="Book cover"
+                             onerror="this.src='https://via.placeholder.com/300x400/0891b2/ffffff?text=No+Image'"
+                             style="height: 300px; object-fit: cover;">
+                        <span class="position-absolute top-0 end-0 m-2 badge bg-primary">
+                            Mới
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="book-title">
+                            <a th:href="@{/books/{id}(id=${book.id})}" 
+                               class="text-decoration-none"
+                               th:text="${book.title}"></a>
+                        </h5>
+                        <p class="book-author mb-2">
+                            <i class="bi bi-person"></i>
+                            <span th:text="${book.author}"></span>
+                        </p>
+                        <div class="mt-auto">
+                            <div class="book-price">
+                                <span th:text="${#numbers.formatInteger(book.price, 0, 'COMMA')}"></span> đ
+                            </div>
+                            
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 mt-3">
+                                <!-- View -->
+                                <a th:href="@{/books/{id}(id=${book.id})}" 
+                                   class="btn btn-info btn-sm flex-fill">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                
+                                <!-- Add to Cart -->
+                                <a th:href="@{/cart/add/{id}(id=${book.id})}" 
+                                   class="btn btn-success btn-sm flex-fill">
+                                    <i class="bi bi-cart-plus"></i>
+                                </a>
+                                
+                                <!-- Edit (Admin) -->
+                                <a sec:authorize="hasRole('ADMIN')"
+                                   th:href="@{/books/edit/{id}(id=${book.id})}" 
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                
+                                <!-- Delete (Admin) -->
+                                <a sec:authorize="hasRole('ADMIN')"
+                                   th:href="@{/books/delete/{id}(id=${book.id})}" 
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Xóa sách này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(books)}" class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-inbox display-1" style="color: var(--text-muted);"></i>
+            </div>
+            <h4 class="text-muted">Không tìm thấy sách nào</h4>
+            <p class="text-muted" th:if="${keyword != null}">
+                Không có kết quả cho từ khóa "<span th:text="${keyword}"></span>"
+            </p>
+            <a th:href="@{/books}" class="btn btn-primary mt-3">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${totalPages > 1}" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" 
+                       th:href="@{/books(pageNo=${currentPage - 1}, keyword=${keyword})}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                
+                <li class="page-item" 
+                    th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" 
+                       th:href="@{/books(pageNo=${i}, keyword=${keyword})}"
+                       th:text="${i + 1}"></a>
+                </li>
+                
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link" 
+                       th:href="@{/books(pageNo=${currentPage + 1}, keyword=${keyword})}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Footer -->
+    <th:block th:replace="~{layout :: footer}"></th:block>
 </body>
 </html>

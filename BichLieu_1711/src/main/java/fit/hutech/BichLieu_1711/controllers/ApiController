@@ -1,0 +1,113 @@
+package fit.hutech.BichLieu_1711.controllers;
+
+import fit.hutech.BichLieu_1711.entities.Book;
+import fit.hutech.BichLieu_1711.services.BookService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * REST API Controller for Book Management
+ * Provides endpoints for CRUD operations on books
+ */
+@RestController
+@RequestMapping("/api/books")
+public class ApiController {
+
+    private final BookService bookService;
+
+    public ApiController(BookService bookService) {
+        this.bookService = bookService;
+    }
+
+    /**
+     * GET /api/books - Lấy danh sách tất cả sách
+     * @return ResponseEntity với danh sách Book và HTTP 200
+     */
+    @GetMapping
+    public ResponseEntity<List<Book>> getAllBooks() {
+        List<Book> books = bookService.getAllBooks(0, 1000, "id")
+                .getContent();
+        return ResponseEntity.ok(books);
+    }
+
+    /**
+     * GET /api/books/{id} - Lấy thông tin một cuốn sách theo ID
+     * @param id ID của sách cần lấy
+     * @return ResponseEntity với Book nếu tìm thấy (HTTP 200) hoặc HTTP 404
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
+        Book book = bookService.getBookByIdOrNull(id);
+        if (book == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(book);
+    }
+
+    /**
+     * POST /api/books - Thêm sách mới
+     * @param book Đối tượng Book từ request body
+     * @return ResponseEntity với Book vừa tạo và HTTP 201
+     */
+    @PostMapping
+    public ResponseEntity<Book> addBook(@Valid @RequestBody Book book) {
+        bookService.addBook(book);
+        return ResponseEntity.status(HttpStatus.CREATED).body(book);
+    }
+
+    /**
+     * PUT /api/books/{id} - Cập nhật thông tin sách
+     * @param id ID của sách cần cập nhật
+     * @param book Đối tượng Book chứa thông tin mới
+     * @return ResponseEntity với Book đã cập nhật (HTTP 200) hoặc HTTP 404
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<Book> updateBook(@PathVariable Long id, 
+                                          @Valid @RequestBody Book book) {
+        Book existingBook = bookService.getBookByIdOrNull(id);
+        if (existingBook == null) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        book.setId(id);
+        bookService.updateBook(book);
+        return ResponseEntity.ok(book);
+    }
+
+    /**
+     * DELETE /api/books/{id} - Xóa sách theo ID
+     * @param id ID của sách cần xóa
+     * @return ResponseEntity với HTTP 204 (No Content) hoặc HTTP 404
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
+        Book existingBook = bookService.getBookByIdOrNull(id);
+        if (existingBook == null) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        bookService.deleteBook(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * GET /api/books/search?keyword={keyword} - Tìm kiếm sách theo từ khóa
+     * @param keyword Từ khóa tìm kiếm (title)
+     * @return ResponseEntity với danh sách Book tìm thấy và HTTP 200
+     */
+    @GetMapping("/search")
+    public ResponseEntity<List<Book>> searchBooks(@RequestParam String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        
+        List<Book> books = bookService.searchBooks(keyword, 0, 1000, "id")
+                .getContent();
+        return ResponseEntity.ok(books);
+    }
+}

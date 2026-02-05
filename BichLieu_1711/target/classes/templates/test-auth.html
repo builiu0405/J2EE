@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Authentication</title>
+    <th:block th:replace="~{layout :: link-css}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{layout :: header}"></th:block>
+
+<div class="container mt-4">
+    <h3>🔐 Test Authentication & Authorization</h3>
+    
+    <div class="card mt-3">
+        <div class="card-header bg-primary text-white">
+            Current User Info
+        </div>
+        <div class="card-body">
+            <p><strong>Username:</strong> <span sec:authentication="name">N/A</span></p>
+            <p><strong>Username (from model):</strong> <span th:text="${username}">N/A</span></p>
+            <p><strong>Authenticated:</strong> <span sec:authorize="isAuthenticated()">✅ YES</span><span sec:authorize="isAnonymous()">❌ NO</span></p>
+            <p><strong>Authorities:</strong> <span sec:authentication="authorities">N/A</span></p>
+            <p><strong>Authorities (from model):</strong> <span th:text="${authorities}">N/A</span></p>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header bg-info text-white">
+            Role Checks
+        </div>
+        <div class="card-body">
+            <p>
+                <strong>Has ADMIN authority:</strong> 
+                <span sec:authorize="hasAuthority('ADMIN')" class="text-success">✅ YES - You have ADMIN authority</span>
+                <span sec:authorize="!hasAuthority('ADMIN')" class="text-danger">❌ NO - You don't have ADMIN authority</span>
+            </p>
+            <p>
+                <strong>Has ROLE_ADMIN:</strong> 
+                <span sec:authorize="hasRole('ADMIN')" class="text-success">✅ YES - You have ROLE_ADMIN</span>
+                <span sec:authorize="!hasRole('ADMIN')" class="text-danger">❌ NO - You don't have ROLE_ADMIN</span>
+            </p>
+            <p>
+                <strong>Has USER authority:</strong> 
+                <span sec:authorize="hasAuthority('USER')" class="text-success">✅ YES - You have USER authority</span>
+                <span sec:authorize="!hasAuthority('USER')" class="text-danger">❌ NO - You don't have USER authority</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header bg-warning">
+            Button Test
+        </div>
+        <div class="card-body">
+            <p>These buttons should only show for ADMIN:</p>
+            
+            <button sec:authorize="hasAuthority('ADMIN')" class="btn btn-primary text-white">
+                ✏️ Edit (hasAuthority ADMIN)
+            </button>
+            
+            <button sec:authorize="hasAuthority('ADMIN')" class="btn btn-danger text-white">
+                ❌ Delete (hasAuthority ADMIN)
+            </button>
+            
+            <button sec:authorize="hasRole('ADMIN')" class="btn btn-secondary text-white">
+                🔧 Test (hasRole ADMIN)
+            </button>
+            
+            <hr>
+            
+            <p>This button should show for everyone:</p>
+            <button class="btn btn-success text-white">
+                🛒 Add to cart (Everyone)
+            </button>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a th:href="@{/books}" class="btn btn-secondary">Back to Books</a>
+    </div>
+</div>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+
+</body>
+</html>
